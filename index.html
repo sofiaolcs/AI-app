@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Break Picker</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--text:#2a2622;--muted:#756e66;--line:#e6dfd4;--accent:#c2562d;--accent-t:#fff;--chip:#f1ebe0;
+--home:#2f7d5b;--body:#c2562d;--mind:#4a5fb5;--fun:#a8478f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1816;--card:#25221f;--text:#f0ebe3;--muted:#a39a8f;--line:#3a3530;--accent:#e87a4f;--accent-t:#1a1816;--chip:#312d29;--home:#5cc39a;--body:#e87a4f;--mind:#8c9cf0;--fun:#d98cc5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1816;--card:#25221f;--text:#f0ebe3;--muted:#a39a8f;--line:#3a3530;--accent:#e87a4f;--accent-t:#1a1816;--chip:#312d29;--home:#5cc39a;--body:#e87a4f;--mind:#8c9cf0;--fun:#d98cc5;color-scheme:dark}
+:root[data-theme="pink"]{--bg:#fff0f5;--card:#fffafd;--text:#38232d;--muted:#806673;--line:#efcbd9;--accent:#c43f76;--accent-t:#fff;--chip:#f9e1eb;--home:#347856;--body:#b55236;--mind:#515eae;--fun:#a34483;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.theme-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+.theme-control select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+h1{font-size:1.5rem;margin:0}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 8px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.primary{background:var(--accent);color:var(--accent-t);border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sug{border:2px solid var(--accent);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:10px}
+.row .name{flex:1;font-weight:600}
+.done .name{text-decoration:line-through;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0 30px;font-size:.78rem;color:var(--muted)}
+.tag{border:1px solid currentColor;border-radius:6px;padding:0 6px}
+.home{color:var(--home)}.body{color:var(--body)}.mind{color:var(--mind)}.fun{color:var(--fun)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.sub{margin:10px 0 0 30px;border-top:1px dashed var(--line);padding-top:8px}
+.sub .row{padding:3px 0}
+.sub .row span{flex:1}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.form{display:flex;flex-wrap:wrap;gap:8px}
+.form input[type=text]{flex:1 1 180px}
+.timer-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.timer-info{display:flex;align-items:center;gap:12px;min-width:0}
+.timer-display{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:700;line-height:1}
+.timer-copy{display:grid;min-width:0}
+.timer-copy strong{overflow-wrap:anywhere}
+.timer-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.timer-controls label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem}
+input[type=number]{width:76px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.muted{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Break Picker</h1><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="pink">Pink</option></select></label></header>
+<p class="muted">Tell me how much time and energy you have, and I’ll show what fits.</p>
+
+<h2>Time I have</h2><div class="chips" id="timeChips"></div>
+<h2>My energy</h2><div class="chips" id="energyChips"></div>
+<h2>Category</h2><div class="chips" id="catChips"></div>
+
+<div style="margin:18px 0 10px"><button class="primary" id="suggest">Suggest one</button></div>
+<div id="sug"></div>
+
+<h2>Break timer</h2>
+<section class="card timer-card" aria-label="Break timer">
+  <div class="timer-info"><output class="timer-display" id="timerDisplay" role="timer" aria-label="Time remaining" aria-live="off">15:00</output><div class="timer-copy"><strong id="timerLabel">Timer</strong><span class="muted" id="timerStatus" aria-live="polite">Ready</span></div></div>
+  <div class="timer-controls"><label for="timerMinutes">Minutes <input type="number" id="timerMinutes" min="1" max="180" value="15"></label><button class="primary" id="timerStart">Start</button><button class="ghost" id="timerPause" disabled>Pause</button><button class="ghost" id="timerReset">Reset</button></div>
+</section>
+
+<h2 id="listTitle">Activities</h2>
+<div id="list"></div>
+<label class="muted"><input type="checkbox" id="showAll"> Show everything, even what doesn’t fit</label>
+
+<h2 id="formTitle">Add an activity</h2>
+<div class="card"><div class="form" id="form">
+<input type="text" id="fName" placeholder="Activity name" aria-label="Activity name">
+<select id="fCat" aria-label="Category"><option>home</option><option>body</option><option>mind</option><option>fun</option></select>
+<select id="fMin" aria-label="Minutes needed"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hr+</option></select>
+<select id="fEn" aria-label="Energy needed"><option value="1">Low energy</option><option value="2" selected>Medium energy</option><option value="3">High energy</option></select>
+<button class="primary" id="fSave">Add</button><button class="ghost" id="fCancel" hidden>Cancel</button>
+</div></div>
+</main>
+<script>
+(function(){
+var KEY="break-picker-v1";
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var today=function(){return new Date().toLocaleDateString("en-CA")};
+var ENERGY={1:"Low",2:"Medium",3:"High"};
+var mk=function(n,c,m,e){return{id:uid(),name:n,cat:c,min:m,en:e,sub:[]}};
+var state={items:[mk("Duolingo","mind",5,1),mk("Read","mind",15,1),mk("Clean","home",15,2),mk("Declutter / organize","home",15,2),mk("Cook","home",30,2),mk("Play with Georgia","fun",15,2),mk("Dance","body",15,3),mk("Study different topics","mind",30,2),mk("Martial arts","body",60,3),mk("Gym / run","body",60,3)],doneDay:today(),done:[],theme:null};
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.items)state=s}catch(e){}
+if(state.doneDay!==today()){state.doneDay=today();state.done=[]}
+var savedTimer=state.timer||{};
+var savedDuration=Number(savedTimer.duration);
+var savedRemaining=Number(savedTimer.remaining);
+var timer={duration:savedDuration>0?savedDuration:900,remaining:savedRemaining>=0?savedRemaining:900,deadline:Number(savedTimer.deadline)||null,label:typeof savedTimer.label==="string"?savedTimer.label:"Timer",completed:!!savedTimer.completed};
+if(timer.deadline)timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000));
+if(timer.deadline&&timer.remaining===0){timer.deadline=null;timer.completed=true}
+var f={time:null,en:null,cat:null,showAll:false,sug:null,sugMsg:"",open:{},edit:null};
+var timerInterval=null;
+function save(){state.timer={duration:timer.duration,remaining:timer.remaining,deadline:timer.deadline,label:timer.label,completed:timer.completed};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function applyTheme(){if(state.theme)document.documentElement.setAttribute("data-theme",state.theme);else document.documentElement.removeAttribute("data-theme")}
+function formatTime(seconds){return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")}
+function updateTimer(){
+  if(timer.deadline){
+    timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000));
+    if(timer.remaining===0){timer.deadline=null;timer.completed=true;clearInterval(timerInterval);timerInterval=null;save()}
+  }
+  $("timerDisplay").textContent=formatTime(timer.remaining);
+  $("timerLabel").textContent=timer.label;
+  $("timerStatus").textContent=timer.deadline?"In progress":timer.completed?"Complete":timer.remaining<timer.duration?"Paused":"Ready";
+  $("timerStart").textContent=timer.remaining<timer.duration&&!timer.deadline&&!timer.completed?"Resume":"Start";
+  $("timerStart").disabled=!!timer.deadline;
+  $("timerPause").disabled=!timer.deadline;
+}
+function startTimer(label,minutes){
+  var seconds=minutes*60;
+  if(timer.label===label&&timer.duration===seconds&&timer.remaining<timer.duration&&!timer.deadline&&!timer.completed){resumeTimer();return}
+  timer.duration=seconds;timer.remaining=seconds;timer.deadline=Date.now()+seconds*1000;timer.label=label;timer.completed=false;
+  save();if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(updateTimer,250);updateTimer();
+}
+function resumeTimer(){
+  if(timer.remaining<=0){timer.remaining=timer.duration}
+  timer.deadline=Date.now()+timer.remaining*1000;timer.completed=false;save();
+  if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(updateTimer,250);updateTimer();
+}
+function pauseTimer(){
+  if(!timer.deadline)return;
+  timer.remaining=Math.max(0,Math.ceil((timer.deadline-Date.now())/1000));timer.deadline=null;
+  if(timerInterval)clearInterval(timerInterval);timerInterval=null;save();updateTimer();
+}
+function resetTimer(){
+  timer.deadline=null;timer.remaining=timer.duration;timer.completed=false;
+  if(timerInterval)clearInterval(timerInterval);timerInterval=null;save();updateTimer();
+}
+function fits(i){
+  if(f.cat&&i.cat!==f.cat)return false;
+  if(f.showAll)return true;
+  if(f.time&&i.min>f.time)return false;
+  if(f.en&&i.en>f.en)return false;
+  return true;
+}
+function chips(el,opts,cur,key){
+  el.innerHTML=opts.map(function(o){return '<button class="chip" data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'}).join("");
+}
+function render(){
+  applyTheme();
+  $("theme").value=state.theme||"system";
+  $("timerMinutes").value=Math.ceil(timer.duration/60);
+  updateTimer();
+  chips($("timeChips"),[[5,"5 min"],[15,"15 min"],[30,"30 min"],[60,"1 hr+"]],f.time,"time");
+  chips($("energyChips"),[[1,"Low"],[2,"Medium"],[3,"High"]],f.en,"en");
+  chips($("catChips"),[["home","Home"],["body","Body"],["mind","Mind"],["fun","Fun"]],f.cat,"cat");
+  $("sug").innerHTML=f.sug?'<div class="card sug"><div><div class="muted">Try this one</div><strong style="font-size:1.2rem">'+esc(f.sug.name)+'</strong></div><button class="ghost" data-act="again">Another</button></div>':(f.sugMsg?'<p class="muted">'+f.sugMsg+'</p>':"");
+  var list=state.items.filter(fits);
+  $("list").innerHTML=list.length?list.map(row).join(""):'<p class="muted">Nothing fits that combo. Try more time, more energy, or add an activity below.</p>';
+  $("formTitle").textContent=f.edit?"Edit activity":"Add an activity";
+  $("fSave").textContent=f.edit?"Save":"Add";$("fCancel").hidden=!f.edit;
+}
+function row(i){
+  var d=state.done.indexOf(i.id)>-1,o=f.open[i.id];
+  var h='<div class="card'+(d?' done':'')+'"><div class="row"><input type="checkbox" data-act="done" data-id="'+i.id+'"'+(d?' checked':'')+' aria-label="Done today"><span class="name">'+esc(i.name)+'</span>';
+  h+='<button class="ghost" data-act="timer" data-id="'+i.id+'" aria-label="Start '+i.min+' minute timer for '+esc(i.name)+'">Start timer</button><button class="ghost" data-act="open" data-id="'+i.id+'">List'+(i.sub.length?' ('+i.sub.filter(function(x){return x.done}).length+'/'+i.sub.length+')':'')+'</button>';
+  h+='<button class="ghost" data-act="edit" data-id="'+i.id+'" aria-label="Edit">Edit</button><button class="ghost" data-act="del" data-id="'+i.id+'" aria-label="Delete">✕</button></div>';
+  h+='<div class="tags"><span class="tag '+i.cat+'">'+i.cat+'</span><span>'+(i.min>=60?"1 hr+":i.min+" min")+'</span><span>'+ENERGY[i.en]+' energy</span></div>';
+  if(o){
+    h+='<div class="sub">'+i.sub.map(function(x,n){return '<div class="row"><input type="checkbox" data-act="subdone" data-id="'+i.id+'" data-n="'+n+'"'+(x.done?' checked':'')+'><span'+(x.done?' style="text-decoration:line-through;color:var(--muted)"':'')+'>'+esc(x.t)+'</span><button class="ghost" data-act="subdel" data-id="'+i.id+'" data-n="'+n+'">✕</button></div>'}).join("");
+    h+='<div class="row" style="margin-top:6px"><input type="text" id="sub-'+i.id+'" placeholder="Add a checklist item" style="flex:1"><button class="ghost" data-act="subadd" data-id="'+i.id+'">Add</button></div></div>';
+  }
+  return h+'</div>';
+}
+function find(id){return state.items.filter(function(x){return x.id===id})[0]}
+function pick(){
+  var pool=state.items.filter(function(i){return fits(i)&&state.done.indexOf(i.id)<0});
+  if(!pool.length){f.sug=null;f.sugMsg="Nothing left that fits. Try changing time or energy.";return}
+  var c=pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length>1&&f.sug&&c.id===f.sug.id)return pick();
+  f.sug=c;f.sugMsg="";
+}
+function resetForm(){f.edit=null;$("fName").value="";$("fCat").value="home";$("fMin").value="15";$("fEn").value="2"}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-k],[data-act],#suggest,#timerStart,#timerPause,#timerReset,#fSave,#fCancel");if(!t)return;
+  var id=t.dataset.id,act=t.dataset.act;
+  if(t.dataset.k){var k=t.dataset.k,v=k==="cat"?t.dataset.v:Number(t.dataset.v);f[k]=f[k]===v?null:v;f.sug=null;f.sugMsg=""}
+  else if(t.id==="suggest"||act==="again")pick();
+  else if(t.id==="timerStart"){var input=$("timerMinutes");if(!input.reportValidity())return;startTimer("Timer",input.valueAsNumber)}
+  else if(t.id==="timerPause")pauseTimer();
+  else if(t.id==="timerReset")resetTimer();
+  else if(act==="timer"){var activity=find(id);$("timerMinutes").value=activity.min;startTimer(activity.name,activity.min)}
+  else if(act==="open")f.open[id]=!f.open[id];
+  else if(act==="del"){if(!confirm("Delete this activity?"))return;state.items=state.items.filter(function(x){return x.id!==id});save()}
+  else if(act==="edit"){var i=find(id);f.edit=id;$("fName").value=i.name;$("fCat").value=i.cat;$("fMin").value=i.min;$("fEn").value=i.en;$("fName").focus()}
+  else if(act==="subadd"){var inp=$("sub-"+id),txt=inp.value.trim();if(!txt)return;find(id).sub.push({t:txt,done:false});save()}
+  else if(act==="subdel"){find(id).sub.splice(Number(t.dataset.n),1);save()}
+  else if(t.id==="fCancel")resetForm();
+  else if(t.id==="fSave"){
+    var nm=$("fName").value.trim();if(!nm){$("fName").focus();return}
+    var vals={name:nm,cat:$("fCat").value,min:Number($("fMin").value),en:Number($("fEn").value)};
+    if(f.edit){Object.assign(find(f.edit),vals)}else{var n=mk(nm,vals.cat,vals.min,vals.en);state.items.push(n)}
+    save();resetForm();
+  }
+  render();
+});
+document.addEventListener("change",function(e){
+  var t=e.target,act=t.dataset.act;
+  if(t.id==="theme"){state.theme=t.value==="system"?null:t.value;save()}
+  else if(t.id==="showAll"){f.showAll=t.checked}
+  else if(act==="done"){var n=state.done.indexOf(t.dataset.id);if(n<0)state.done.push(t.dataset.id);else state.done.splice(n,1);save()}
+  else if(act==="subdone"){var x=find(t.dataset.id).sub[Number(t.dataset.n)];x.done=t.checked;save()}
+  else return;
+  render();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  if(e.target.id==="fName")$("fSave").click();
+  else if(e.target.id&&e.target.id.indexOf("sub-")===0){var b=e.target.parentNode.querySelector('[data-act="subadd"]');if(b)b.click()}
+});
+render();
+if(timer.deadline){timerInterval=setInterval(updateTimer,250);updateTimer()}
+})();
+</script>
+</body>
+</html>
