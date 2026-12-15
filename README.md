@@ -13,9 +13,8 @@ browser.
 ## Publish with GitHub Pages
 
 The workflow in `.github/workflows/pages.yml` deploys `index.html` whenever
-changes are pushed to `main`, and attempts to enable GitHub Pages for the repo.
-If repository policy prevents that, an owner can enable Pages with
-**Settings → Pages → Build and deployment → Source → GitHub Actions**. The
-deployed URL is shown in the workflow run.
+changes are pushed to `main`. Enable Pages with **Settings → Pages → Build and
+deployment → Source → GitHub Actions**. The deployed URL is shown in the
+workflow run.
 
 To try it locally, open `index.html` in a browser.
